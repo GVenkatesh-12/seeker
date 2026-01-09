@@ -1,0 +1,25 @@
+[package]
+name = "seeker"
+version = "0.1.0"
+description = "SEEKER - .seek editor application"
+authors = ["you"]
+license = ""
+repository = ""
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2.1.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.1.0", features = [] }
+tauri-plugin-dialog = "2.1.0"
+tauri-plugin-fs = "2.1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+zip = "0.6"
+tokio = { version = "1", features = ["full"] }
+
+[features]
+# This feature is used for production builds or when `devPath` points to the filesystem.
+# DO NOT REMOVE!!
+custom-protocol = ["tauri/custom-protocol"]
