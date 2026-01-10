@@ -1,6 +1,9 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeHighlight from 'rehype-highlight';
+import rehypeKatex from 'rehype-katex';
 import { Eye, Edit2 } from 'lucide-react';
 
 interface MarkdownInputProps {
@@ -22,6 +25,13 @@ export default function MarkdownInput({
 }: MarkdownInputProps) {
   const [showPreview, setShowPreview] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  
+  // Keep value/onChange updated in refs
+  const valueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
+  valueRef.current = value;
+  onChangeRef.current = onChange;
 
   // Auto-resize textarea
   useEffect(() => {
@@ -30,6 +40,58 @@ export default function MarkdownInput({
       textareaRef.current.style.height = `${Math.max(textareaRef.current.scrollHeight, rows * 20)}px`;
     }
   }, [value, showPreview, rows]);
+
+  // Toggle checkbox at given index
+  const toggleCheckbox = useCallback((checkboxIndex: number) => {
+    const currentValue = valueRef.current;
+    if (!currentValue) return;
+    
+    let idx = 0;
+    const newValue = currentValue.replace(
+      /- \[([ xX])\]/g,
+      (match, checked) => {
+        if (idx === checkboxIndex) {
+          idx++;
+          return (checked === 'x' || checked === 'X') ? '- [ ]' : '- [x]';
+        }
+        idx++;
+        return match;
+      }
+    );
+    
+    if (newValue !== currentValue) {
+      onChangeRef.current(newValue);
+    }
+  }, []);
+
+  // Attach native event listeners after render
+  useEffect(() => {
+    const container = previewRef.current;
+    if (!container || !showPreview) return;
+
+    const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+    const handlers: Array<{ el: Element; handler: (e: Event) => void }> = [];
+    
+    checkboxes.forEach((checkbox, index) => {
+      checkbox.removeAttribute('disabled');
+      
+      const handler = (e: Event) => {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        toggleCheckbox(index);
+      };
+      
+      checkbox.addEventListener('click', handler, { capture: true });
+      handlers.push({ el: checkbox, handler });
+    });
+
+    return () => {
+      handlers.forEach(({ el, handler }) => {
+        el.removeEventListener('click', handler, { capture: true });
+      });
+    };
+  }, [value, showPreview, toggleCheckbox]);
 
   const inputClass = "w-full px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:outline-none focus:border-blue-400 placeholder-gray-400 dark:placeholder-gray-500 font-mono";
   const labelClass = "block text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase mb-0.5";
@@ -63,10 +125,16 @@ export default function MarkdownInput({
 
       {/* Content */}
       {showPreview ? (
-        <div className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-gray-50 dark:bg-gray-800/50 min-h-[60px]">
+        <div 
+          ref={previewRef}
+          className="w-full px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-gray-50 dark:bg-gray-800/50 min-h-[60px] overflow-auto"
+        >
           {value ? (
             <div className="markdown-preview-mini prose prose-sm dark:prose-invert max-w-none text-gray-900 dark:text-gray-100">
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              <ReactMarkdown 
+                remarkPlugins={[remarkGfm, remarkMath]}
+                rehypePlugins={[rehypeHighlight, rehypeKatex]}
+              >
                 {value}
               </ReactMarkdown>
             </div>
@@ -88,7 +156,7 @@ export default function MarkdownInput({
       {/* Markdown hint */}
       {!showPreview && (
         <p className="text-[9px] text-gray-400 dark:text-gray-500 mt-0.5">
-          Supports **bold**, *italic*, `code`, [links](url)
+          Supports **bold**, *italic*, ~~strike~~, `code`, [links](url), - [ ] tasks, $math$
         </p>
       )}
     </div>

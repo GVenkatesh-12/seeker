@@ -201,6 +201,10 @@ select option {
   margin-bottom: 1em;
 }
 
+.markdown-preview p:last-child {
+  margin-bottom: 0;
+}
+
 .markdown-preview ul,
 .markdown-preview ol {
   margin-left: 1.5em;
@@ -225,31 +229,55 @@ select option {
   margin-bottom: 0;
 }
 
+/* Nested lists */
+.markdown-preview ul ul,
+.markdown-preview ol ul {
+  list-style-type: circle;
+}
+
+.markdown-preview ul ul ul,
+.markdown-preview ol ul ul {
+  list-style-type: square;
+}
+
+/* Inline code */
 .markdown-preview code {
   font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
   font-size: 0.875em;
   background-color: #f3f4f6;
   padding: 0.125em 0.375em;
   border-radius: 0.25em;
+  color: #e11d48;
 }
 
 .dark .markdown-preview code {
   background-color: #374151;
+  color: #f472b6;
 }
 
+/* Code blocks with syntax highlighting */
 .markdown-preview pre {
-  background-color: #1f2937;
-  color: #e5e7eb;
+  background-color: #0d1117;
+  color: #e6edf3;
   padding: 1em;
   border-radius: 0.5em;
   overflow-x: auto;
   margin-bottom: 1em;
+  border: 1px solid #30363d;
 }
 
 .markdown-preview pre code {
   background-color: transparent;
   padding: 0;
   font-size: 0.875em;
+  color: inherit;
+  line-height: 1.5;
+}
+
+/* Ensure syntax highlighting works in code blocks */
+.markdown-preview pre code.hljs {
+  background: transparent;
+  padding: 0;
 }
 
 .markdown-preview blockquote {
@@ -259,10 +287,14 @@ select option {
   margin-bottom: 1em;
   color: #6b7280;
   font-style: italic;
+  background-color: rgba(59, 130, 246, 0.05);
+  padding: 0.5em 1em;
+  border-radius: 0 0.25em 0.25em 0;
 }
 
 .dark .markdown-preview blockquote {
   color: #9ca3af;
+  background-color: rgba(59, 130, 246, 0.1);
 }
 
 .markdown-preview a {
@@ -274,10 +306,13 @@ select option {
   color: #2563eb;
 }
 
+/* Tables */
 .markdown-preview table {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 1em;
+  display: block;
+  overflow-x: auto;
 }
 
 .markdown-preview th,
@@ -320,6 +355,119 @@ select option {
 /* Task lists (checkboxes) */
 .markdown-preview input[type="checkbox"] {
   margin-right: 0.5em;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: #3b82f6;
+  vertical-align: middle;
+  position: relative;
+  top: -2px;
+  /* Override any disabled styling */
+  opacity: 1 !important;
+  -webkit-appearance: checkbox !important;
+  appearance: checkbox !important;
+}
+
+.markdown-preview input[type="checkbox"]:hover {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+}
+
+.markdown-preview input[type="checkbox"]:checked {
+  accent-color: #22c55e;
+}
+
+.markdown-preview li:has(input[type="checkbox"]) {
+  list-style-type: none;
+  margin-left: -1.5em;
+}
+
+.markdown-preview ul:has(input[type="checkbox"]) {
+  padding-left: 1.5em;
+}
+
+/* Strikethrough */
+.markdown-preview del {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
+/* Strong/Bold */
+.markdown-preview strong {
+  font-weight: 700;
+}
+
+/* Emphasis/Italic */
+.markdown-preview em {
+  font-style: italic;
+}
+
+/* Subscript and Superscript */
+.markdown-preview sub {
+  font-size: 0.75em;
+  vertical-align: sub;
+}
+
+.markdown-preview sup {
+  font-size: 0.75em;
+  vertical-align: super;
+}
+
+/* Definition lists */
+.markdown-preview dl {
+  margin-bottom: 1em;
+}
+
+.markdown-preview dt {
+  font-weight: 600;
+  margin-top: 0.5em;
+}
+
+.markdown-preview dd {
+  margin-left: 1.5em;
+  margin-bottom: 0.5em;
+}
+
+/* Abbreviations */
+.markdown-preview abbr {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+/* Footnotes */
+.markdown-preview .footnotes {
+  font-size: 0.875em;
+  border-top: 1px solid #e5e7eb;
+  margin-top: 2em;
+  padding-top: 1em;
+}
+
+.dark .markdown-preview .footnotes {
+  border-top-color: #374151;
+}
+
+/* Math/KaTeX styles */
+.markdown-preview .katex {
+  font-size: 1.1em;
+}
+
+.markdown-preview .katex-display {
+  margin: 1em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Mark/Highlight */
+.markdown-preview mark {
+  background-color: #fef08a;
+  padding: 0.1em 0.2em;
+  border-radius: 0.125em;
+}
+
+.dark .markdown-preview mark {
+  background-color: #854d0e;
+  color: #fef3c7;
 }
 
 /* Mini markdown preview for sidebar */
@@ -330,8 +478,12 @@ select option {
 
 .markdown-preview-mini h1,
 .markdown-preview-mini h2,
-.markdown-preview-mini h3 {
+.markdown-preview-mini h3,
+.markdown-preview-mini h4,
+.markdown-preview-mini h5,
+.markdown-preview-mini h6 {
   font-size: 1em;
+  font-weight: 600;
   margin-top: 0.5em;
   margin-bottom: 0.25em;
   border-bottom: none;
@@ -342,24 +494,159 @@ select option {
   margin-bottom: 0.5em;
 }
 
+.markdown-preview-mini p:last-child {
+  margin-bottom: 0;
+}
+
 .markdown-preview-mini ul,
 .markdown-preview-mini ol {
   margin-left: 1em;
   margin-bottom: 0.5em;
 }
 
+.markdown-preview-mini ul {
+  list-style-type: disc;
+}
+
+.markdown-preview-mini ol {
+  list-style-type: decimal;
+}
+
+.markdown-preview-mini li {
+  margin-bottom: 0.125em;
+}
+
 .markdown-preview-mini code {
   font-size: 0.8em;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  background-color: #f3f4f6;
+  padding: 0.1em 0.25em;
+  border-radius: 0.2em;
+  color: #e11d48;
+}
+
+.dark .markdown-preview-mini code {
+  background-color: #374151;
+  color: #f472b6;
 }
 
 .markdown-preview-mini pre {
   padding: 0.5em;
   font-size: 0.8em;
+  background-color: #0d1117;
+  border-radius: 0.375em;
+  overflow-x: auto;
+  border: 1px solid #30363d;
+}
+
+.markdown-preview-mini pre code {
+  background-color: transparent;
+  color: inherit;
+  padding: 0;
 }
 
 .markdown-preview-mini blockquote {
   padding-left: 0.75em;
   margin-bottom: 0.5em;
+  border-left: 2px solid #3b82f6;
+  color: #6b7280;
+  font-style: italic;
+}
+
+.dark .markdown-preview-mini blockquote {
+  color: #9ca3af;
+}
+
+.markdown-preview-mini table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.5em;
+  font-size: 0.85em;
+}
+
+.markdown-preview-mini th,
+.markdown-preview-mini td {
+  border: 1px solid #e5e7eb;
+  padding: 0.25em 0.5em;
+  text-align: left;
+}
+
+.dark .markdown-preview-mini th,
+.dark .markdown-preview-mini td {
+  border-color: #374151;
+}
+
+.markdown-preview-mini th {
+  background-color: #f9fafb;
+  font-weight: 600;
+}
+
+.dark .markdown-preview-mini th {
+  background-color: #1f2937;
+}
+
+.markdown-preview-mini strong {
+  font-weight: 700;
+}
+
+.markdown-preview-mini em {
+  font-style: italic;
+}
+
+.markdown-preview-mini del {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
+.markdown-preview-mini a {
+  color: #3b82f6;
+  text-decoration: underline;
+}
+
+.markdown-preview-mini hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 0.5em 0;
+}
+
+.dark .markdown-preview-mini hr {
+  border-top-color: #374151;
+}
+
+.markdown-preview-mini input[type="checkbox"] {
+  margin-right: 0.25em;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  width: 0.9rem;
+  height: 0.9rem;
+  accent-color: #3b82f6;
+  vertical-align: middle;
+  opacity: 1 !important;
+  -webkit-appearance: checkbox !important;
+  appearance: checkbox !important;
+}
+
+.markdown-preview-mini input[type="checkbox"]:hover {
+  transform: scale(1.1);
+}
+
+.markdown-preview-mini input[type="checkbox"]:checked {
+  accent-color: #22c55e;
+}
+
+.markdown-preview-mini li:has(input[type="checkbox"]) {
+  list-style-type: none;
+  margin-left: -1em;
+}
+
+/* Mini preview KaTeX */
+.markdown-preview-mini .katex {
+  font-size: 1em;
+}
+
+.markdown-preview-mini .katex-display {
+  margin: 0.5em 0;
+  overflow-x: auto;
 }
 
 /* Light mode font weight improvements */

@@ -25,6 +25,25 @@ pub enum Block {
         id: String,
         content: String,
         #[serde(skip_serializing_if = "Option::is_none")]
+        #[serde(rename = "fontSize")]
+        font_size: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        ai: Option<AIPrompts>,
+    },
+    #[serde(rename = "heading")]
+    Heading {
+        id: String,
+        content: String,
+        level: u8,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        ai: Option<AIPrompts>,
+    },
+    #[serde(rename = "divider")]
+    Divider {
+        id: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        style: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
         ai: Option<AIPrompts>,
     },
     #[serde(rename = "image")]
@@ -33,6 +52,14 @@ pub enum Block {
         src: String,
         #[serde(skip_serializing_if = "Option::is_none")]
         caption: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        size: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        width: Option<u32>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        height: Option<u32>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        position: Option<String>,
         #[serde(skip_serializing_if = "Option::is_none")]
         ai: Option<AIPrompts>,
     },
@@ -67,6 +94,13 @@ pub enum Block {
         hint: Option<String>,
         #[serde(skip_serializing_if = "Option::is_none")]
         explanation: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        ai: Option<AIPrompts>,
+    },
+    #[serde(rename = "markdown")]
+    Markdown {
+        id: String,
+        content: String,
         #[serde(skip_serializing_if = "Option::is_none")]
         ai: Option<AIPrompts>,
     },

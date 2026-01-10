@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { open, save } from '@tauri-apps/plugin-dialog';
+import { open, save, ask } from '@tauri-apps/plugin-dialog';
 import { useDocumentStore } from './store/documentStore';
 import { useDocument } from './hooks/useDocument';
 import DocumentCanvas from './components/DocumentCanvas';
@@ -20,6 +20,7 @@ import {
   ZoomIn,
   ZoomOut,
   HelpCircle,
+  RotateCcw,
 } from 'lucide-react';
 import HelpModal from './components/HelpModal';
 
@@ -45,6 +46,7 @@ function App() {
     redo,
     canUndo,
     canRedo,
+    resetAllBlockStates,
   } = useDocumentStore();
   const { loadDocument, saveDocument, createNew } = useDocument();
   const [statusMessage, setStatusMessage] = useState<string>('');
@@ -150,8 +152,12 @@ function App() {
 
   const handleOpen = useCallback(async () => {
     setShowFileMenu(false);
-    if (isDirty && !confirm('You have unsaved changes. Continue without saving?')) {
-      return;
+    if (isDirty) {
+      const confirmed = await ask('You have unsaved changes. Continue without saving?', {
+        title: 'Unsaved Changes',
+        kind: 'warning',
+      });
+      if (!confirmed) return;
     }
     try {
       const selected = await open({
@@ -196,8 +202,12 @@ function App() {
 
   const handleNew = useCallback(async () => {
     setShowFileMenu(false);
-    if (isDirty && !confirm('You have unsaved changes. Continue without saving?')) {
-      return;
+    if (isDirty) {
+      const confirmed = await ask('You have unsaved changes. Continue without saving?', {
+        title: 'Unsaved Changes',
+        kind: 'warning',
+      });
+      if (!confirmed) return;
     }
     try {
       await createNew();
@@ -217,6 +227,23 @@ function App() {
     }
     setEditingTitle(false);
   };
+
+  const handleResetProgress = useCallback(async () => {
+    if (!document) return;
+    const hasProgress = Object.keys(document.state.blockStates).length > 0;
+    if (!hasProgress) {
+      showStatus('No progress to reset');
+      return;
+    }
+    const confirmed = await ask('This will clear all your answers so you can practice again.', {
+      title: 'Reset all progress?',
+      kind: 'warning',
+    });
+    if (confirmed) {
+      resetAllBlockStates();
+      showStatus('Progress reset');
+    }
+  }, [document, resetAllBlockStates]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -497,6 +524,17 @@ function App() {
             >
               <BookOpen className="w-3.5 h-3.5" /> Read
             </button>
+
+            {/* Reset Progress button - only in Read mode */}
+            {!isEditing && (
+              <button
+                onClick={handleResetProgress}
+                className="flex items-center gap-1 px-2 py-1 rounded text-xs font-semibold text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/30"
+                title="Reset all progress to practice again"
+              >
+                <RotateCcw className="w-3.5 h-3.5" /> Reset
+              </button>
+            )}
 
             <div className="h-4 w-px bg-gray-200 dark:bg-gray-700 mx-1" />
 

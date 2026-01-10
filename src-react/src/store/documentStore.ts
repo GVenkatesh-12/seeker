@@ -25,6 +25,8 @@ interface DocumentStore {
   addBlock: (block: Block, index?: number) => void;
   deleteBlock: (blockId: string) => void;
   updateBlockState: (blockId: string, state: Partial<BlockState>) => void;
+  resetBlockState: (blockId: string) => void;
+  resetAllBlockStates: () => void;
   setFilePath: (path: string | null) => void;
   setIsEditing: (editing: boolean) => void;
   setIsDirty: (dirty: boolean) => void;
@@ -169,6 +171,37 @@ export const useDocumentStore = create<DocumentStore>((set, get) => ({
         state: {
           ...state.document.state,
           blockStates,
+          lastModified: Date.now(),
+        },
+      },
+    };
+  }),
+  
+  // Reset state for a single block (clear answer, hints, etc.)
+  resetBlockState: (blockId) => set((state) => {
+    if (!state.document) return state;
+    const blockStates = { ...state.document.state.blockStates };
+    delete blockStates[blockId];
+    return {
+      document: {
+        ...state.document,
+        state: {
+          ...state.document.state,
+          blockStates,
+          lastModified: Date.now(),
+        },
+      },
+    };
+  }),
+  
+  // Reset all block states (clear all progress for practice again)
+  resetAllBlockStates: () => set((state) => {
+    if (!state.document) return state;
+    return {
+      document: {
+        ...state.document,
+        state: {
+          blockStates: {},
           lastModified: Date.now(),
         },
       },

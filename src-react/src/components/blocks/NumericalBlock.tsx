@@ -3,14 +3,14 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { NumericalBlock as NumericalBlockType } from '../../types/seek';
 import { useDocumentStore } from '../../store/documentStore';
-import { Lightbulb, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
+import { Lightbulb, BookOpen, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 
 interface NumericalBlockProps {
   block: NumericalBlockType;
 }
 
 export default function NumericalBlock({ block }: NumericalBlockProps) {
-  const { updateBlockState, document } = useDocumentStore();
+  const { updateBlockState, resetBlockState, document } = useDocumentStore();
   const [userAnswer, setUserAnswer] = useState<string>('');
   const [isChecked, setIsChecked] = useState(false);
   const [showHint, setShowHint] = useState(false);
@@ -23,13 +23,19 @@ export default function NumericalBlock({ block }: NumericalBlockProps) {
   const isCorrect = isChecked && currentAnswer !== undefined &&
     Math.abs(currentAnswer - block.answer) <= tolerance;
 
-  // Only sync the answer from blockState
+  // Sync the answer from blockState - also reset when blockState is cleared
   useEffect(() => {
     if (savedAnswer !== undefined) {
       setUserAnswer(String(savedAnswer));
       setIsChecked(true);
+    } else if (!blockState) {
+      // Reset local state when blockState is cleared (e.g., full reset)
+      setUserAnswer('');
+      setIsChecked(false);
+      setShowHint(false);
+      setShowExplanation(false);
     }
-  }, [savedAnswer]);
+  }, [blockState, savedAnswer]);
 
   const handleCheck = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -58,6 +64,15 @@ export default function NumericalBlock({ block }: NumericalBlockProps) {
       }
       return newState;
     });
+  };
+
+  const handleRetry = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    resetBlockState(block.id);
+    setUserAnswer('');
+    setIsChecked(false);
+    setShowHint(false);
+    setShowExplanation(false);
   };
 
   return (
@@ -102,7 +117,7 @@ export default function NumericalBlock({ block }: NumericalBlockProps) {
       )}
 
       {/* Actions */}
-      {(block.hint || block.explanation) && (
+      {(block.hint || block.explanation || isChecked) && (
         <div className="flex gap-2 pt-1">
           {block.hint && (
             <button
@@ -122,6 +137,16 @@ export default function NumericalBlock({ block }: NumericalBlockProps) {
               <BookOpen className="w-3.5 h-3.5" />
               Explanation
               {showExplanation ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </button>
+          )}
+          {isChecked && (
+            <button
+              onClick={handleRetry}
+              className="flex items-center gap-1 px-2 py-1 text-xs text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded ml-auto"
+              title="Try again"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Retry
             </button>
           )}
         </div>

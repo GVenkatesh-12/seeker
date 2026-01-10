@@ -3,14 +3,14 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { MCQBlock as MCQBlockType } from '../../types/seek';
 import { useDocumentStore } from '../../store/documentStore';
-import { Lightbulb, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
+import { Lightbulb, BookOpen, ChevronDown, ChevronUp, RotateCcw } from 'lucide-react';
 
 interface MCQBlockProps {
   block: MCQBlockType;
 }
 
 export default function MCQBlock({ block }: MCQBlockProps) {
-  const { updateBlockState, document } = useDocumentStore();
+  const { updateBlockState, resetBlockState, document } = useDocumentStore();
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
@@ -19,12 +19,17 @@ export default function MCQBlock({ block }: MCQBlockProps) {
   const effectiveAnswer = (blockState?.answer as number | undefined) ?? selectedOption;
   const isAnswered = effectiveAnswer !== null && effectiveAnswer !== undefined;
 
-  // Only sync the answer from blockState, not the visibility states
+  // Sync the answer from blockState - also reset when blockState is cleared
   useEffect(() => {
     if (blockState?.answer !== undefined && blockState?.answer !== null) {
       setSelectedOption(blockState.answer as number);
+    } else if (!blockState) {
+      // Reset local state when blockState is cleared (e.g., full reset)
+      setSelectedOption(null);
+      setShowHint(false);
+      setShowExplanation(false);
     }
-  }, [blockState?.answer]);
+  }, [blockState]);
 
   const handleOptionClick = (e: React.MouseEvent, index: number) => {
     e.stopPropagation();
@@ -53,6 +58,14 @@ export default function MCQBlock({ block }: MCQBlockProps) {
       }
       return newState;
     });
+  };
+
+  const handleRetry = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    resetBlockState(block.id);
+    setSelectedOption(null);
+    setShowHint(false);
+    setShowExplanation(false);
   };
 
   const labels = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -106,7 +119,7 @@ export default function MCQBlock({ block }: MCQBlockProps) {
       </div>
 
       {/* Actions */}
-      {(block.hint || block.explanation) && (
+      {(block.hint || block.explanation || isAnswered) && (
         <div className="flex gap-2 pt-1">
           {block.hint && (
             <button
@@ -126,6 +139,16 @@ export default function MCQBlock({ block }: MCQBlockProps) {
               <BookOpen className="w-3.5 h-3.5" />
               Explanation
               {showExplanation ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </button>
+          )}
+          {isAnswered && (
+            <button
+              onClick={handleRetry}
+              className="flex items-center gap-1 px-2 py-1 text-xs text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded ml-auto"
+              title="Try again"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Retry
             </button>
           )}
         </div>

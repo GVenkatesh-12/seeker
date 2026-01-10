@@ -46,18 +46,88 @@ function InlineEditor({
   }, [value]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    const target = e.target as HTMLTextAreaElement;
+    const start = target.selectionStart;
+    const end = target.selectionEnd;
+    
+    // Ctrl+Enter or Cmd+Enter to finish editing
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      onBlur();
+      return;
+    }
+    
     // Tab for indentation
     if (e.key === 'Tab') {
       e.preventDefault();
-      const target = e.target as HTMLTextAreaElement;
-      const start = target.selectionStart;
-      const end = target.selectionEnd;
       const newValue = value.substring(0, start) + '  ' + value.substring(end);
       onChange(newValue);
       setTimeout(() => {
         target.selectionStart = target.selectionEnd = start + 2;
       }, 0);
     }
+    
+    // Enter - auto-continue lists (only when not Shift+Enter)
+    if (e.key === 'Enter' && !e.shiftKey) {
+      const textBeforeCursor = value.substring(0, start);
+      const currentLineStart = textBeforeCursor.lastIndexOf('\n') + 1;
+      const currentLine = textBeforeCursor.substring(currentLineStart);
+      
+      // Check for list patterns
+      const unorderedMatch = currentLine.match(/^(\s*)([-*+])\s/);
+      const orderedMatch = currentLine.match(/^(\s*)(\d+)\.\s/);
+      const taskMatch = currentLine.match(/^(\s*)([-*+])\s\[([ x])\]\s/);
+      
+      // Check if the line is empty (just the marker)
+      const isEmptyListItem = 
+        (unorderedMatch && currentLine.trim() === unorderedMatch[2]) ||
+        (orderedMatch && currentLine.trim() === `${orderedMatch[2]}.`) ||
+        (taskMatch && currentLine.match(/^(\s*)([-*+])\s\[([ x])\]\s*$/));
+      
+      if (isEmptyListItem) {
+        // Remove the empty list marker
+        e.preventDefault();
+        const newValue = value.substring(0, currentLineStart) + value.substring(start);
+        onChange(newValue);
+        setTimeout(() => {
+          target.selectionStart = target.selectionEnd = currentLineStart;
+        }, 0);
+      } else if (taskMatch) {
+        // Continue task list
+        e.preventDefault();
+        const indent = taskMatch[1];
+        const marker = taskMatch[2];
+        const continuation = `\n${indent}${marker} [ ] `;
+        const newValue = value.substring(0, start) + continuation + value.substring(end);
+        onChange(newValue);
+        setTimeout(() => {
+          target.selectionStart = target.selectionEnd = start + continuation.length;
+        }, 0);
+      } else if (unorderedMatch) {
+        // Continue unordered list
+        e.preventDefault();
+        const indent = unorderedMatch[1];
+        const marker = unorderedMatch[2];
+        const continuation = `\n${indent}${marker} `;
+        const newValue = value.substring(0, start) + continuation + value.substring(end);
+        onChange(newValue);
+        setTimeout(() => {
+          target.selectionStart = target.selectionEnd = start + continuation.length;
+        }, 0);
+      } else if (orderedMatch) {
+        // Continue ordered list with incremented number
+        e.preventDefault();
+        const indent = orderedMatch[1];
+        const nextNum = parseInt(orderedMatch[2]) + 1;
+        const continuation = `\n${indent}${nextNum}. `;
+        const newValue = value.substring(0, start) + continuation + value.substring(end);
+        onChange(newValue);
+        setTimeout(() => {
+          target.selectionStart = target.selectionEnd = start + continuation.length;
+        }, 0);
+      }
+    }
+    
     // Escape to finish editing
     if (e.key === 'Escape') {
       onBlur();
@@ -158,60 +228,160 @@ export default function DocumentCanvas({ zoomLevel = 100 }: DocumentCanvasProps)
     }
   };
 
+  // Helper to check and handle list continuation
+  const handleListContinuation = (
+    e: React.KeyboardEvent<HTMLTextAreaElement>,
+    text: string,
+    setText: (value: string) => void
+  ): boolean => {
+    const target = e.target as HTMLTextAreaElement;
+    const start = target.selectionStart;
+    const end = target.selectionEnd;
+    const textBeforeCursor = text.substring(0, start);
+    const currentLineStart = textBeforeCursor.lastIndexOf('\n') + 1;
+    const currentLine = textBeforeCursor.substring(currentLineStart);
+    
+    // Check for list patterns
+    const unorderedMatch = currentLine.match(/^(\s*)([-*+])\s/);
+    const orderedMatch = currentLine.match(/^(\s*)(\d+)\.\s/);
+    const taskMatch = currentLine.match(/^(\s*)([-*+])\s\[([ x])\]\s/);
+    
+    // Check if the line is empty (just the marker)
+    const isEmptyListItem = 
+      (unorderedMatch && currentLine.trim() === unorderedMatch[2]) ||
+      (orderedMatch && currentLine.trim() === `${orderedMatch[2]}.`) ||
+      (taskMatch && currentLine.match(/^(\s*)([-*+])\s\[([ x])\]\s*$/));
+    
+    if (isEmptyListItem) {
+      // Remove the empty list marker
+      e.preventDefault();
+      const newValue = text.substring(0, currentLineStart) + text.substring(start);
+      setText(newValue);
+      setTimeout(() => {
+        target.selectionStart = target.selectionEnd = currentLineStart;
+      }, 0);
+      return true;
+    } else if (taskMatch) {
+      // Continue task list
+      e.preventDefault();
+      const indent = taskMatch[1];
+      const marker = taskMatch[2];
+      const continuation = `\n${indent}${marker} [ ] `;
+      const newValue = text.substring(0, start) + continuation + text.substring(end);
+      setText(newValue);
+      setTimeout(() => {
+        target.selectionStart = target.selectionEnd = start + continuation.length;
+      }, 0);
+      return true;
+    } else if (unorderedMatch) {
+      // Continue unordered list
+      e.preventDefault();
+      const indent = unorderedMatch[1];
+      const marker = unorderedMatch[2];
+      const continuation = `\n${indent}${marker} `;
+      const newValue = text.substring(0, start) + continuation + text.substring(end);
+      setText(newValue);
+      setTimeout(() => {
+        target.selectionStart = target.selectionEnd = start + continuation.length;
+      }, 0);
+      return true;
+    } else if (orderedMatch) {
+      // Continue ordered list with incremented number
+      e.preventDefault();
+      const indent = orderedMatch[1];
+      const nextNum = parseInt(orderedMatch[2]) + 1;
+      const continuation = `\n${indent}${nextNum}. `;
+      const newValue = text.substring(0, start) + continuation + text.substring(end);
+      setText(newValue);
+      setTimeout(() => {
+        target.selectionStart = target.selectionEnd = start + continuation.length;
+      }, 0);
+      return true;
+    }
+    
+    return false;
+  };
+
+  // Submit the current text as a new block
+  const submitNewBlock = () => {
+    if (!newBlockText.trim()) return;
+    
+    // Check for markdown-like shortcuts (only for single-line content)
+    let blockToAdd;
+    const trimmedText = newBlockText.trim();
+    const isSingleLine = !trimmedText.includes('\n');
+    
+    // Shortcuts only apply to single-line content
+    if (isSingleLine && trimmedText.startsWith('# ')) {
+      // Heading 1
+      blockToAdd = { 
+        id: generateId(), 
+        type: 'heading' as const, 
+        content: trimmedText.substring(2), 
+        level: 1 as const 
+      };
+    } else if (isSingleLine && trimmedText.startsWith('## ')) {
+      // Heading 2
+      blockToAdd = { 
+        id: generateId(), 
+        type: 'heading' as const, 
+        content: trimmedText.substring(3), 
+        level: 2 as const 
+      };
+    } else if (isSingleLine && trimmedText.startsWith('### ')) {
+      // Heading 3
+      blockToAdd = { 
+        id: generateId(), 
+        type: 'heading' as const, 
+        content: trimmedText.substring(4), 
+        level: 3 as const 
+      };
+    } else if (isSingleLine && (trimmedText === '---' || trimmedText === '***')) {
+      // Divider
+      blockToAdd = { 
+        id: generateId(), 
+        type: 'divider' as const, 
+        style: 'line' as const 
+      };
+    } else {
+      // Regular text block - supports full markdown for multi-line content
+      blockToAdd = { 
+        id: generateId(), 
+        type: 'text' as const, 
+        content: newBlockText, 
+        fontSize: 'normal' as const 
+      };
+    }
+    
+    addBlock(blockToAdd);
+    setNewBlockText('');
+    setSelectedBlock(blockToAdd.id);
+  };
+
   // Handle creating new text block from the input area
   const handleNewBlockKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // Ctrl+Enter or Cmd+Enter: Always submit immediately
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
-      if (newBlockText.trim()) {
-        // Check for markdown-like shortcuts
-        let blockToAdd;
-        const trimmedText = newBlockText.trim();
-        
-        if (trimmedText.startsWith('# ')) {
-          // Heading 1
-          blockToAdd = { 
-            id: generateId(), 
-            type: 'heading' as const, 
-            content: trimmedText.substring(2), 
-            level: 1 as const 
-          };
-        } else if (trimmedText.startsWith('## ')) {
-          // Heading 2
-          blockToAdd = { 
-            id: generateId(), 
-            type: 'heading' as const, 
-            content: trimmedText.substring(3), 
-            level: 2 as const 
-          };
-        } else if (trimmedText.startsWith('### ')) {
-          // Heading 3
-          blockToAdd = { 
-            id: generateId(), 
-            type: 'heading' as const, 
-            content: trimmedText.substring(4), 
-            level: 3 as const 
-          };
-        } else if (trimmedText === '---' || trimmedText === '***') {
-          // Divider
-          blockToAdd = { 
-            id: generateId(), 
-            type: 'divider' as const, 
-            style: 'line' as const 
-          };
-        } else {
-          // Regular text block
-          blockToAdd = { 
-            id: generateId(), 
-            type: 'text' as const, 
-            content: newBlockText, 
-            fontSize: 'normal' as const 
-          };
-        }
-        
-        addBlock(blockToAdd);
-        setNewBlockText('');
-        setSelectedBlock(blockToAdd.id);
+      submitNewBlock();
+      return;
+    }
+    
+    // Shift+Enter: Just insert a new line (default behavior)
+    if (e.key === 'Enter' && e.shiftKey) {
+      return; // Let default behavior happen
+    }
+    
+    // Plain Enter: Try list continuation, otherwise submit
+    if (e.key === 'Enter') {
+      // First try list continuation
+      if (handleListContinuation(e, newBlockText, setNewBlockText)) {
+        return; // List continuation was handled
       }
+      
+      // Not in a list - submit the block
+      e.preventDefault();
+      submitNewBlock();
     }
   };
 
@@ -406,16 +576,15 @@ export default function DocumentCanvas({ zoomLevel = 100 }: DocumentCanvasProps)
                 value={newBlockText}
                 onChange={(e) => setNewBlockText(e.target.value)}
                 onKeyDown={handleNewBlockKeyDown}
-                placeholder="Type here to add content... (# for heading, --- for divider, or just text)"
+                placeholder="Type here... (Shift+Enter for new line, # heading, --- divider, or markdown text)"
                 className="flex-1 bg-transparent resize-none focus:outline-none text-gray-700 dark:text-gray-300 placeholder-gray-400 dark:placeholder-gray-500 text-sm leading-relaxed"
                 rows={1}
               />
             </div>
             <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1 ml-6">
-              <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded text-[9px]">Enter</kbd> add block • 
-              <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded text-[9px] ml-1">Del</kbd> delete • 
-              <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded text-[9px] ml-1">Ctrl+Z</kbd> undo • 
-              Double-click to edit
+              <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded text-[9px]">Enter</kbd> add/continue list • 
+              <kbd className="px-1 py-0.5 bg-gray-200 dark:bg-gray-700 rounded text-[9px] ml-1">Ctrl+Enter</kbd> submit • 
+              Lists auto-continue: <code className="text-[9px]">-</code> <code className="text-[9px]">1.</code> <code className="text-[9px]">- [ ]</code>
             </p>
           </div>
         )}

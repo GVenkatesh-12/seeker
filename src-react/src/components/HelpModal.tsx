@@ -189,20 +189,130 @@ export default function HelpModal({ isOpen, onClose }: HelpModalProps) {
           {/* Markdown Reference */}
           <section>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">Markdown Quick Reference</h3>
-            <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 text-sm font-mono">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-1">
-                <span className="text-gray-600 dark:text-gray-400">**bold**</span>
-                <span className="font-bold text-gray-900 dark:text-gray-100">bold</span>
-                <span className="text-gray-600 dark:text-gray-400">*italic*</span>
-                <span className="italic text-gray-900 dark:text-gray-100">italic</span>
-                <span className="text-gray-600 dark:text-gray-400">`code`</span>
-                <span className="text-gray-900 dark:text-gray-100"><code className="px-1 bg-gray-200 dark:bg-gray-600 rounded">code</code></span>
-                <span className="text-gray-600 dark:text-gray-400">[link](url)</span>
-                <span className="text-blue-500 underline">link</span>
-                <span className="text-gray-600 dark:text-gray-400">- list item</span>
-                <span className="text-gray-900 dark:text-gray-100">• list item</span>
-                <span className="text-gray-600 dark:text-gray-400">&gt; quote</span>
-                <span className="text-gray-900 dark:text-gray-100 border-l-2 border-blue-500 pl-2">quote</span>
+            
+            {/* Basic Formatting */}
+            <div className="mb-4">
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Basic Formatting</h4>
+              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-sm font-mono">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                  <span className="text-gray-600 dark:text-gray-400">**bold**</span>
+                  <span className="font-bold text-gray-900 dark:text-gray-100">bold</span>
+                  <span className="text-gray-600 dark:text-gray-400">*italic*</span>
+                  <span className="italic text-gray-900 dark:text-gray-100">italic</span>
+                  <span className="text-gray-600 dark:text-gray-400">***bold italic***</span>
+                  <span className="font-bold italic text-gray-900 dark:text-gray-100">bold italic</span>
+                  <span className="text-gray-600 dark:text-gray-400">~~strikethrough~~</span>
+                  <span className="line-through text-gray-500">strikethrough</span>
+                  <span className="text-gray-600 dark:text-gray-400">`inline code`</span>
+                  <span className="text-gray-900 dark:text-gray-100"><code className="px-1 bg-gray-200 dark:bg-gray-600 rounded text-pink-600 dark:text-pink-400">code</code></span>
+                </div>
+              </div>
+            </div>
+
+            {/* Links & Images */}
+            <div className="mb-4">
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Links & Images</h4>
+              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-sm font-mono">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                  <span className="text-gray-600 dark:text-gray-400">[link text](url)</span>
+                  <span className="text-blue-500 underline">link text</span>
+                  <span className="text-gray-600 dark:text-gray-400">![alt](image.png)</span>
+                  <span className="text-gray-500 dark:text-gray-400 text-xs">Embeds image</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Headings */}
+            <div className="mb-4">
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Headings</h4>
+              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-sm font-mono">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                  <span className="text-gray-600 dark:text-gray-400"># Heading 1</span>
+                  <span className="text-xl font-bold text-gray-900 dark:text-gray-100">Heading 1</span>
+                  <span className="text-gray-600 dark:text-gray-400">## Heading 2</span>
+                  <span className="text-lg font-semibold text-gray-900 dark:text-gray-100">Heading 2</span>
+                  <span className="text-gray-600 dark:text-gray-400">### Heading 3</span>
+                  <span className="font-medium text-gray-900 dark:text-gray-100">Heading 3</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Lists */}
+            <div className="mb-4">
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Lists</h4>
+              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-sm font-mono">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                  <span className="text-gray-600 dark:text-gray-400">- item or * item</span>
+                  <span className="text-gray-900 dark:text-gray-100">• Bullet list</span>
+                  <span className="text-gray-600 dark:text-gray-400">1. item</span>
+                  <span className="text-gray-900 dark:text-gray-100">1. Numbered list</span>
+                  <span className="text-gray-600 dark:text-gray-400">- [ ] task</span>
+                  <span className="text-gray-900 dark:text-gray-100">☐ Unchecked task</span>
+                  <span className="text-gray-600 dark:text-gray-400">- [x] done</span>
+                  <span className="text-gray-900 dark:text-gray-100">☑ Checked task</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Quotes & Code */}
+            <div className="mb-4">
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Quotes & Code Blocks</h4>
+              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-sm font-mono">
+                <div className="space-y-2">
+                  <div className="flex gap-4">
+                    <span className="text-gray-600 dark:text-gray-400">&gt; quote text</span>
+                    <span className="text-gray-700 dark:text-gray-300 border-l-2 border-blue-500 pl-2 italic">quote text</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600 dark:text-gray-400 block">```python</span>
+                    <span className="text-gray-600 dark:text-gray-400 block">code here</span>
+                    <span className="text-gray-600 dark:text-gray-400 block">```</span>
+                    <span className="text-xs text-gray-500 mt-1 block">Syntax highlighted code (python, js, rust, etc.)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tables */}
+            <div className="mb-4">
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Tables</h4>
+              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-sm font-mono">
+                <pre className="text-gray-600 dark:text-gray-400 text-xs">
+{`| Header 1 | Header 2 |
+|----------|----------|
+| Cell 1   | Cell 2   |`}
+                </pre>
+              </div>
+            </div>
+
+            {/* Math (LaTeX) */}
+            <div className="mb-4">
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Math (LaTeX)</h4>
+              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-sm font-mono">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                  <span className="text-gray-600 dark:text-gray-400">$E = mc^2$</span>
+                  <span className="text-gray-900 dark:text-gray-100">Inline math</span>
+                  <span className="text-gray-600 dark:text-gray-400">$$\sum_&#123;i=1&#125;^n$$</span>
+                  <span className="text-gray-900 dark:text-gray-100">Block math</span>
+                </div>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-2">
+                  Supports full LaTeX math: fractions, integrals, Greek letters, matrices, etc.
+                </p>
+              </div>
+            </div>
+
+            {/* Other */}
+            <div>
+              <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Other</h4>
+              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 text-sm font-mono">
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                  <span className="text-gray-600 dark:text-gray-400">--- or ***</span>
+                  <span className="text-gray-500">Horizontal rule</span>
+                  <span className="text-gray-600 dark:text-gray-400">H~2~O</span>
+                  <span className="text-gray-900 dark:text-gray-100">H<sub>2</sub>O (subscript)</span>
+                  <span className="text-gray-600 dark:text-gray-400">X^2^</span>
+                  <span className="text-gray-900 dark:text-gray-100">X<sup>2</sup> (superscript)</span>
+                </div>
               </div>
             </div>
           </section>
